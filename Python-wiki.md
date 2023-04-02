@@ -1,2 +1,2 @@
-Welcome to the python wiki!
+Welcome to the Python wiki!
 
