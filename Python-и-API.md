@@ -287,3 +287,224 @@ deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}
     
 В этом случае мы не определяем какие-либо конкретные заголовки при отправке запроса, поэтому возвращаются заголовки по умолчанию.
 
+## Пользовательские заголовки
+
+Еще один стандарт, с которым можно столкнуться при использовании API,— использование настраиваемых заголовков. Обычно они начинаются с префикса `X-`. Разработчики API обычно используют настраиваемые заголовки для отправки или запроса дополнительной информации от клиентов.
+
+Для определения заголовков можно использовать словарь, передаваемый в метод `requests.get()`. Например, предположим, что вы хотите отправить некоторый идентификатор запроса на сервер API и знаете, что можете сделать это с помощью `X-Request-Id`:
+```python
+>>> headers = {"X-Request-Id": "<my-request-id>"}
+>>> response = requests.get("https://example.org", headers=headers)
+>>> response.request.headers
+{'User-Agent': 'python-requests/2.22.0', 'Accept-Encoding':
+'gzip, deflate', 'Accept': '*/*', 'Connection': 'keep-alive',
+'X-Request-Id': '<my-request-id>'}
+```
+    
+`X-Request-Id` находится среди других заголовков, которые по умолчанию идут с любым запросом API.
+
+Ответ обычно содержит множество заголовков, но один из наиболее важных - `Content-Type`. Этот заголовок определяет тип содержимого, возвращаемого в ответе.
+
+## Content-Type
+
+В наши дни большинство API-интерфейсов используют в качестве типа контента по умолчанию JSON.
+
+Вернувшись к одному из предыдущих примеров использования TheDogAPI, мы заметим, что заголовок `Content-Type` определен как `application/json`:
+```python
+>>> response = requests.get("https://api.thedogapi.com/v1/breeds/1")
+>>> response.headers.get("Content-Type")
+'application/json; charset=utf-8'
+```
+    
+Помимо типа содержимого (в данном случае `application/json`), заголовок может возвращать кодировку контента.
+
+Также, можно столкнуться и c API, возвращающими XML или мультимедиа, например, изображения или видео.
+
+Заголовок `Content-Type` позволяет узнать, как обрабатывать ответ и что делать с содержимым ответа.
+
+## Содержание ответа
+
+Чтобы правильно прочитать содержимое ответа в соответствии с различными заголовками `Content-Type`, объект `Response` поддерживает пару полезных атрибутов:
+- `.text` возвращает содержание ответа в формате юникод.
+- `.content` возвращает содержание ответа в виде байтовой строки.
+
+Для некоторых типов данных, таких как изображения и другие нетекстовые данные, обычно лучшим подходом будет использование `.content`.
+
+Для ответов API с типом содержимого `application/json` библиотека `requests` поддерживает специальный метод `.json()`, позволяющий получить представление данных в виде объекта Python:
+```python
+>>> response = requests.get("https://api.thedogapi.com/v1/breeds/1")
+>>> response.headers.get("Content-Type")
+'application/json; charset=utf-8'
+>>> response.json()
+{'weight': {'imperial': '6 - 13', 'metric': '3 - 6'},
+ 'height': {'imperial': '9 - 11.5', 'metric': '23 - 29'},
+ 'id': 1,
+ 'name': 'Affenpinscher',
+ 'bred_for': 'Small rodent hunting, lapdog',
+ 'breed_group': 'Toy',
+ 'life_span': '10 - 12 years',
+ 'temperament': 'Stubborn, Curious, Playful, Adventurous, Active, Fun-loving',
+ 'origin': 'Germany, France',
+ 'reference_image_id': 'BJa4kxc4X'}
+>>> response.json()["name"]
+'Affenpinscher'
+```
+    
+Как видите, после выполнения `response.json()` мы получаем словарь, который можно использовать так же, как любой другой словарь в Python.
+
+## Методы HTTP
+
+При вызове API существует несколько различных методов, которые мы можем использовать, чтобы указать, какое действие хотим выполнить. Например, если мы хотим получить некоторые данные, мы используем метод **GET**, а если нужно создать некоторые данные - метод **POST**.
+
+Список наиболее распространенных методов и их типичных вариантов использования:
+HTTP-метод | Описание | Метод requests
+-- | -- | --
+`POST` | Создает новый ресурс. | `requests.post()`
+`GET` | Считывает имеющийся ресурс. | `requests.get()`
+`PUT` | Обновляет существующий ресурс. | `requests.put()`
+`DELETE` | Удаляет ресурс. | `requests.delete()`
+
+Эти четыре метода также называют **CRUD**-операциями, поскольку они позволяют создавать (**create**), читать (**read**), обновлять (**update**) и удалять (**delete**) ресурсы.
+```python  
+>>> requests.post("https://api.thedogapi.com/v1/breeds/1")
+>>> requests.get("https://api.thedogapi.com/v1/breeds/1")
+>>> requests.put("https://api.thedogapi.com/v1/breeds/1")
+>>> requests.delete("https://api.thedogapi.com/v1/breeds/1")
+```
+    
+Большинство этих запросов вернут код состояния `405 (Method Not Allowed)`. Не все конечные точки поддерживают методы POST, PUT или DELETE. Действительно, большинство общедоступных API разрешают только запросы GET и не позволяют создавать или изменять существующие данные без авторизации.
+
+## Параметры запроса
+
+Иногда при вызове API можно получить тонну данных, которые в массе своей не нужны. При вызове конечной точки TheDogAPI/breeds мы получаем всю информацию о каждой породе, но вполне вероятно, что нам достаточно лишь небольшой части данных для одного подвида собак. Тут пригождаются параметры запроса.
+
+Наверняка вы уже сталкивались с параметрами запроса при просмотре веб-страниц в Интернете. При просмотре видео на YouTube у вас есть URL-адрес вида https://www.youtube.com/watch?v=aL5GK2LVMWI. Параметр `v=` в URL-адресе и есть параметр запроса. Обычно он идет после базового URL-адреса и конечной точки.
+
+Чтобы добавить параметр запроса к заданному URL-адресу, мы должны добавить вопросительный знак (`?`) перед первым параметром запроса. Если в запросе нужно указать несколько параметров, их разделяют с помощью амперсанда (`&`).
+
+Тот же URL-адрес YouTube, указанный выше, с несколькими параметрами запроса будет выглядеть следующим образом: https://www.youtube.com/watch?v=aL5GK2LVMWI&t=75.
+
+В мире API параметры запроса используются в качестве фильтров. Они отправляются вместе с запросом API и позволяют сузить поле для поиска.
+
+Возвратимся к API генератора случайных пользователей:
+```python
+>>> requests.get("https://randomuser.me/api/").json()
+{'results': [{'gender': 'female',
+   'name': {'title': 'Mrs', 'first': 'Georgia', 'last': 'Hamilton'},
+   'location': {'street': {'number': 7475, 'name': 'Elgin St'},
+    'city': 'Fort Lauderdale',
+    'state': 'North Carolina',
+    'country': 'United States',
+    'postcode': 52323,
+    'coordinates': {'latitude': '83.6943', 'longitude': '111.3404'},
+    'timezone': {'offset': '-9:00', 'description': 'Alaska'}},
+   'email': 'georgia.hamilton@example.com',
+   'login': {'uuid': '5571b45a-739e-4bd2-a378-3f74da397fcc',
+    'username': 'orangeduck951',
+    'password': 'impala',
+    'salt': 'pK6TZkNp',
+    'md5': 'b58f48c5f58d0d33c6c958512bea6900',
+    'sha1': '2336e82d79d64e8668fb3f92126dedda14ce1f53',
+    'sha256': '9234f819158c8473e175732db22da52a0aab9ab4c636c3fec32cad471319f492'},
+   'dob': {'date': '1969-06-21T00:54:25.658Z', 'age': 52},
+   'registered': {'date': '2007-02-07T08:51:37.427Z', 'age': 14},
+   'phone': '(625)-497-7824',
+   'cell': '(253)-658-6904',
+   'id': {'name': 'SSN', 'value': '959-66-1235'},
+   'picture': {'large': 'https://randomuser.me/api/portraits/women/84.jpg',
+    'medium': 'https://randomuser.me/api/portraits/med/women/84.jpg',
+    'thumbnail': 'https://randomuser.me/api/portraits/thumb/women/84.jpg'},
+   'nat': 'US'}],
+ 'info': {'seed': 'b5a5ac332d8ef9b4',
+  'results': 1,
+  'page': 1,
+  'version': '1.3'}}
+```
+    
+Предположим, что мы хотим привлечь женскую аудиторию из Германии, и в качестве примеров необходимо сгенерировать соответствующих пользователей. Согласно документации, для нашей задачи можно использовать параметры запроса `gender=` и `nat=`:
+```python
+>>> requests.get("https://randomuser.me/api/?gender=female&nat=de").json()
+{'results': [{'gender': 'female',
+   'name': {'title': 'Ms', 'first': 'Sylvia', 'last': 'Kranz'},
+   'location': {'street': {'number': 1035, 'name': 'Mühlenstraße'},
+    'city': 'Neckarsulm',
+    'state': 'Niedersachsen',
+    'country': 'Germany',
+    'postcode': 92153,
+    'coordinates': {'latitude': '-81.2409', 'longitude': '147.2697'},
+    'timezone': {'offset': '-10:00', 'description': 'Hawaii'}},
+   'email': 'sylvia.kranz@example.com',
+   'login': {'uuid': '7f11b98e-91de-42ac-a622-3aec488ab07c',
+    'username': 'blackcat302',
+    'password': 'gggggggg',
+    'salt': 'Je25kPW6',
+    'md5': '7b6404e608b123da0cf32dbb69d19f4b',
+    'sha1': '0806c0dbd9abf57b863b40da1a08cf322da2d404',
+    'sha256': '3bccd7b925d2753350188f43f5fe5e02530eb322f54434b7280e39ca332c04d6'},
+   'dob': {'date': '1979-10-01T01:44:21.871Z', 'age': 42},
+   'registered': {'date': '2018-02-11T11:41:41.773Z', 'age': 3},
+   'phone': '0355-6704793',
+   'cell': '0172-9785781',
+   'id': {'name': '', 'value': None},
+   'picture': {'large': 'https://randomuser.me/api/portraits/women/72.jpg',
+    'medium': 'https://randomuser.me/api/portraits/med/women/72.jpg',
+    'thumbnail': 'https://randomuser.me/api/portraits/thumb/women/72.jpg'},
+   'nat': 'DE'}],
+ 'info': {'seed': 'ab7997046a8ce34d',
+  'results': 1,
+  'page': 1,
+  'version': '1.3'}}
+```
+    
+Используя параметры запроса, мы можем получать более конкретные данные от API, адаптируя взаимодействие с API к нашим потребностям.
+
+Чтобы избежать повторного создания URL-адреса, мы можем передавать параметры запроса в виде атрибута-словаря `params`:
+```python 
+>>> query_params = {"gender": "female", "nat": "de"}
+>>> requests.get("https://randomuser.me/api/", params=query_params).json()
+{'results': [{'gender': 'female',
+   'name': {'title': 'Mrs', 'first': 'Heide-Marie', 'last': 'Liebert'},
+   'location': {'street': {'number': 481, 'name': 'Wiesenstraße'},
+    'city': 'Barby',
+    'state': 'Berlin',
+    'country': 'Germany',
+    'postcode': 44617,
+    'coordinates': {'latitude': '71.1713', 'longitude': '-35.9063'},
+    'timezone': {'offset': '-4:00',
+     'description': 'Atlantic Time (Canada), Caracas, La Paz'}},
+   'email': 'heide-marie.liebert@example.com',
+   'login': {'uuid': '8840f126-71f8-4107-a58c-6f76255ddbbb',
+    'username': 'orangerabbit454',
+    'password': 'ffffff',
+    'salt': 'Cg8FgcCP',
+    'md5': '4095dbd532bd0cf11b5c98e523047966',
+    'sha1': 'abb397200399b655841e704be8c06c6f023d24e5',
+    'sha256': '7c8d10d84e1a2c0a6da756547cba3411f243df88b66ac16f457eb79a823a1136'},
+   'dob': {'date': '1996-08-05T09:49:34.663Z', 'age': 25},
+   'registered': {'date': '2010-01-27T02:30:33.015Z', 'age': 11},
+   'phone': '0133-8876656',
+   'cell': '0172-0931163',
+   'id': {'name': '', 'value': None},
+   'picture': {'large': 'https://randomuser.me/api/portraits/women/37.jpg',
+    'medium': 'https://randomuser.me/api/portraits/med/women/37.jpg',
+    'thumbnail': 'https://randomuser.me/api/portraits/thumb/women/37.jpg'},
+   'nat': 'DE'}],
+ 'info': {'seed': 'faa5213e18a7e753',
+  'results': 1,
+  'page': 1,
+  'version': '1.3'}}
+```
+    
+Подход можно применить к любому другому API, в документации которого описаны параметры запроса. Например, TheDogAPI позволяет отфильтровать конечную точку `/breeds`, чтобы вернуть породы, соответствующие определенному имени. Например, если мы хотим найти породу Лабрадудель, мы можем сделать это с параметром запроса `q`:
+```python  
+>>> query_params = {"q": "labradoodle"}
+>>> endpoint = "https://api.thedogapi.com/v1/breeds/search"
+>>> requests.get(endpoint, params=query_params).json()
+[{'weight': {'imperial': '45 - 100', 'metric': '20 - 45'},
+  'height': {'imperial': '14 - 24', 'metric': '36 - 61'},
+  'id': 148,
+  'name': 'Labradoodle',
+  'breed_group': 'Mixed',
+  'life_span': '10 - 15 years'}]
+```
+
