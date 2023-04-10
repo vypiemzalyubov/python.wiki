@@ -177,28 +177,78 @@ Curious, Playful, Adventurous, Active, Fun-loving",
 Снова обратившись к TheDogAPI, можно немного подробнее рассмотреть, что именно находится внутри объектов `request` и `response`. В приведенном примере показаны некоторые из наиболее важных атрибутов, доступных для объектов запроса и ответа. 
 ```python
 >>> response = requests.get("https://api.thedogapi.com/v1/breeds")
+
 >>> response
 <Response [200]>
 >>> request = response.request
+
 >>> request
 <PreparedRequest [GET]>
+
 >>> request.url
 'https://api.thedogapi.com/v1/breeds'
+
 >>> request.path_url
 '/v1/breeds'
+
 >>> request.method
 'GET'
+
 >>> request.headers
 {'User-Agent': 'python-requests/2.22.0',
 'Accept-Encoding': 'gzip, deflate',
 'Accept': '*/*', 'Connection': 'keep-alive'}
+
 >>> response
 <Response [200]>
+
 >>> response.text
 '[{"weight":{"imperial":"6 - 13","metric":"3 - 6"} ...
 >>> response.status_code
 200
+
 >>> response.headers
 {'Access-Control-Expose-Headers': ...
 ```
     
+## Коды состояний HTTP
+
+[Код состояния](https://ru.wikipedia.org/wiki/%D0%A1%D0%BF%D0%B8%D1%81%D0%BE%D0%BA_%D0%BA%D0%BE%D0%B4%D0%BE%D0%B2_%D1%81%D0%BE%D1%81%D1%82%D0%BE%D1%8F%D0%BD%D0%B8%D1%8F_HTTP) — одна из наиболее важных частей ответа API, которая сообщает, закончился ли запрос успешно, были ли найдены данные, нужна ли информация об учетной записи и т.д.
+
+Список наиболее распространенных:
+Код состояния | Описание
+-- | --
+`200 OK` | Запрос успешно выполнен.
+`201 Created` | Запрос принят и создан ресурс.
+`400 Bad Request` | Запрос неверен или отсутствует некоторая информация.
+`401 Unauthorized` | Запрос требует дополнительных прав.
+`404 Not Found` | Запрошенный ресурс не существует.
+`405 Method Not Allowed` | Конечная точка не поддерживает этот метод HTTP.
+`500 Internal Server Error` | Ошибка на стороне сервера.
+
+Статус ответа можно проверить, используя `.status_code` и `.reason`. Библиотека `requests` также выводит код состояния в представлении `Response`-объекта:
+```python
+>>> response = requests.get("https://api.thedogapi.com/v1/breeds")
+
+>>> response
+<Response [200]>
+
+>>> response.status_code
+200
+
+>>> response.reason
+'OK'
+```
+    
+Теперь отправим запрос, содержащий в пути намеренно сделанную ошибку:
+```python   
+>>> response = requests.get("https://api.thedogapi.com/v1/breedz")
+>>> response
+<Response [404]>
+>>> response.status_code
+404
+>>> response.reason
+'Not Found'
+```
+    
+Очевидно, конечной точки `/breedz` не существует, поэтому API возвращает код состояния `404 Not Found`.
