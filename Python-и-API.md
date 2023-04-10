@@ -867,7 +867,7 @@ for book in response["items"]:
 
 ## Заключение
 
-Список агрегаторов ссылок на публичные API, которые вы можете использовать в собственных проектах:
+Список агрегаторов ссылок на публичные API, которые можно использовать в собственных проектах:
 - [Репозиторий GitHub со списком общедоступных API](https://github.com/public-apis/public-apis)
 - [Public APIs](https://public-apis.io/)
 - [Public API](https://public-apis.xyz/)
