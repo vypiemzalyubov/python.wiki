@@ -250,3 +250,40 @@ Curious, Playful, Adventurous, Active, Fun-loving",
 ```
     
 Очевидно, конечной точки `/breedz` не существует, поэтому API возвращает код состояния `404 Not Found`.
+
+## Заголовки HTTP
+
+HTTP-заголовки (headers) используются для определения нескольких параметров, управляющих запросами и ответами:
+HTTP Header | Описание
+-- | --
+`Accept` | Какой тип контента может принять клиент
+`Content-Type` | Какой тип контента в ответе сервера
+`User-Agent` | Какое программное обеспечение клиент использует для связи с сервером
+`Server` | Какое программное обеспечение сервер использует для связи с клиентом
+`Authentication` | Кто вызывает API и с какими учетными данными
+
+Чтобы проверить заголовки ответа, можно использовать `response.headers`:
+```python
+>>> response = requests.get("https://api.thedogapi.com/v1/breeds/1")
+>>> response.headers
+{'Content-Encoding': 'gzip', 'Content-Type': 'application/json;
+charset=utf-8', 'Date': 'Thu, 25 Feb 2021 05:17:40 GMT', 'Server':
+'Apache/2.4.43 (Amazon)', 'Strict-Transport-Security':
+'max-age=15552000; includeSubDomains', 'Vary':
+'Origin,Accept-Encoding', 'X-Content-Type-Options':
+'nosniff', 'X-DNS-Prefetch-Control': 'off', 'X-Download-Options':
+'noopen', 'X-Frame-Options': 'SAMEORIGIN', 'X-Response-Time':
+'1ms', 'X-XSS-Protection': '1; mode=block', 'Content-Length':
+'265', 'Connection': 'keep-alive'}
+```
+    
+Чтобы сделать то же самое с заголовками запроса, вы можно использовать `response.request.headers`, поскольку запрос является атрибутом объекта `Response`:
+```python   
+>>> response = requests.get("https://api.thedogapi.com/v1/breeds/1")
+>>> response.request.headers
+{'User-Agent': 'python-requests/2.22.0', 'Accept-Encoding': 'gzip,
+deflate', 'Accept': '*/*', 'Connection': 'keep-alive'}
+```
+    
+В этом случае мы не определяем какие-либо конкретные заголовки при отправке запроса, поэтому возвращаются заголовки по умолчанию.
+
