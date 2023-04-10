@@ -177,7 +177,6 @@ Curious, Playful, Adventurous, Active, Fun-loving",
 Снова обратившись к TheDogAPI, можно немного подробнее рассмотреть, что именно находится внутри объектов `request` и `response`. В приведенном примере показаны некоторые из наиболее важных атрибутов, доступных для объектов запроса и ответа. 
 ```python
 >>> response = requests.get("https://api.thedogapi.com/v1/breeds")
-
 >>> response
 <Response [200]>
 >>> request = response.request
@@ -229,7 +228,6 @@ Curious, Playful, Adventurous, Active, Fun-loving",
 Статус ответа можно проверить, используя `.status_code` и `.reason`. Библиотека `requests` также выводит код состояния в представлении `Response`-объекта:
 ```python
 >>> response = requests.get("https://api.thedogapi.com/v1/breeds")
-
 >>> response
 <Response [200]>
 
