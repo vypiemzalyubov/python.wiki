@@ -179,8 +179,8 @@ Curious, Playful, Adventurous, Active, Fun-loving",
 >>> response = requests.get("https://api.thedogapi.com/v1/breeds")
 >>> response
 <Response [200]>
->>> request = response.request
 
+>>> request = response.request
 >>> request
 <PreparedRequest [GET]>
 
