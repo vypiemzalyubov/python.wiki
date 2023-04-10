@@ -122,3 +122,83 @@ python3 -m pip install requests
 >    }
 >}'
 >```
+
+## Конечные точки и ресурсы
+
+Как мы видели выше, первое, что нужно знать для использования API, — это базовый URL-адрес API. Вот так выглядят базовые URL-адреса нескольких известных провайдеров API:
+- https://api.twitter.com/
+- https://api.github.com/
+- https://api.stripe.com/
+
+Как видите, перечисленные URL начинаются с `https:// api`. Не существует определенного стандарта, но чаще всего базовый URL следует этому шаблону.
+
+Попытавшись открыть любую из приведенных ссылок, вы заметите, что большинство из них возвращает ошибку или запрашивает учетные данные. Многие API-интерфейсы требуют аутентификации для определения прав доступа.
+
+Сделаем запрос к интерфейсу TheDogAPI, аналогичный приведенному выше:
+```python
+>>> response = requests.get("https://api.thedogapi.com/")
+>>> response.text
+'{"message":"The Dog API"}'
+```
+    
+При вызове базового URL-адреса мы получаем сообщение, в котором говорится, что мы обратились к Dog API. Базовый URL здесь используется для получения информации об API, а не реальных данных.
+
+Конечная точка (**endpoint**) — это часть URL-адреса, указывающая, какой ресурс мы хотим получить. Хорошо документированные API-интерфейсы содержат справочник по API, описывающий конечные точки и ресурсы API, а также способы их использования.
+
+Есть такой [справочник и у TheDogAPI](https://docs.thedogapi.com/api-reference). Обратимся к конечной точке, предоставляющей характеристики пород. В итоге мы получим список пород:
+```python
+>>> response = requests.get("https://api.thedogapi.com/v1/breeds")
+>>> response.text
+'[{"weight":{"imperial":"6 - 13","metric":"3 - 6"},
+"height":{"imperial":"9 - 11.5","metric":"23 - 29"},
+"id":1,"name":"Affenpinscher","bred_for":"Small
+rodent hunting, lapdog","breed_group":"Toy",
+"life_span":"10 - 12 years","temperament":"Stubborn,
+Curious, Playful, Adventurous, Active, Fun-loving",
+"origin":"Germany, France","reference_image_id":
+"BJa4kxc4X","image":{"id":"BJa4kxc4X","width":1600,
+"height":1199,"url":
+"https://cdn2.thedogapi.com/images/BJa4kxc4X.jpg"}},
+{"weight": ...
+```
+
+Аналогичный API есть и для мурлыкающих питомцев:
+```python
+>>> response = requests.get("https://api.thecatapi.com/v1/breeds")
+>>> response.text
+```
+
+## Request и Response
+
+Все взаимодействия между клиентом (в нашем случае консолью Python) и API разделены на запрос (`request`) и ответ (`response`):
+- `request` содержит данные запроса API: базовый URL, конечную точку, используемый метод, заголовки и т.д.
+- `response` содержит соответствующие данные, возвращаемые сервером, в том числе контент, код состояния и заголовки.
+
+Снова обратившись к TheDogAPI, можно немного подробнее рассмотреть, что именно находится внутри объектов `request` и `response`. В приведенном примере показаны некоторые из наиболее важных атрибутов, доступных для объектов запроса и ответа. 
+```python
+>>> response = requests.get("https://api.thedogapi.com/v1/breeds")
+>>> response
+<Response [200]>
+>>> request = response.request
+>>> request
+<PreparedRequest [GET]>
+>>> request.url
+'https://api.thedogapi.com/v1/breeds'
+>>> request.path_url
+'/v1/breeds'
+>>> request.method
+'GET'
+>>> request.headers
+{'User-Agent': 'python-requests/2.22.0',
+'Accept-Encoding': 'gzip, deflate',
+'Accept': '*/*', 'Connection': 'keep-alive'}
+>>> response
+<Response [200]>
+>>> response.text
+'[{"weight":{"imperial":"6 - 13","metric":"3 - 6"} ...
+>>> response.status_code
+200
+>>> response.headers
+{'Access-Control-Expose-Headers': ...
+```
+    
