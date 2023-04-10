@@ -591,5 +591,153 @@ HTTP-метод | Описание | Метод requests
 
 Существуют различные вариации этого процесса, но большинство потоков OAuth содержат шаги, аналогичные описанным. Давайте попробуем OAuth на примере GitHub API.
 
+**OAuth: практический пример**
+
+Как мы видели выше, первое, с чего стоит начать - создать приложение. В документации GitHub есть отличное [пошаговое объяснение](https://docs.github.com/en/free-pro-team@latest/developers/apps/creating-an-oauth-app), как это сделать. Чтобы не разворачивать отдельный сервер, в качестве адреса для перенаправления можно использовать адрес https://httpbin.org/anything. Эта веб-страница просто выводит все, что получает на входе.
+
+Создадим приложение, скопируем и вставим `Client_ID` и `Client_Secret` вместе с указанным URL для переадресации в файл Python, который назовем `github.py`:
+```python
+import requests
+
+# Замените следующие переменные вашим Client ID и Client Secret
+CLIENT_ID = "<REPLACE_WITH_CLIENT_ID>"
+CLIENT_SECRET = "<REPLACE_WITH_CLIENT_SECRET>"
+
+# Замените значение переменной с помощью url, указанного вами
+# в поле "Authorization callback URL"
+REDIRECT_URI = "<REPLACE_WITH_REDIRECT_URI>"
+```
+    
+У нас есть все необходимые переменные, теперь нужно создать ссылку для перенаправления пользователя на его учетную запись GitHub, как описано в [документации GitHub](https://docs.github.com/en/free-pro-team@latest/developers/apps/authorizing-oauth-apps#1-request-a-users-github-identity):
+```python   
+def create_oauth_link():
+    params = {
+        "client_id": CLIENT_ID,
+        "redirect_uri": REDIRECT_URI,
+        "scope": "user",
+        "response_type": "code",
+    }
+
+    endpoint = "https://github.com/login/oauth/authorize"
+    response = requests.get(endpoint, params=params)
+    url = response.url
+    return url
+```
+    
+Сначала мы определяем требуемые параметры, которые ожидает API, а затем вызываем API, используя `requests.get()`.
+
+Когда мы делаем запрос к конечной точке `/login/oauth/ authorize`, API автоматически перенаправляет нас на сайт GitHub. В этом случае мы хотим получить из ответа параметр `url`. Этот параметр содержит точный URL-адрес, на который GitHub нас перенаправляет.
+
+Следующим шагом в процессе авторизации является обмен полученного кода на токен доступа. Опять же, следуя инструкциям в [документации GitHub](https://docs.github.com/en/free-pro-team@latest/developers/apps/authorizing-oauth-apps#2-users-are-redirected-back-to-your-site-by-github), мы можем создать для этого метод:
+```python  
+def exchange_code_for_access_token(code=None):
+    params = {
+        "client_id": CLIENT_ID,
+        "client_secret": CLIENT_SECRET,
+        "redirect_uri": REDIRECT_URI,
+        "code": code,
+    }
+
+    headers = {"Accept": "application/json"}
+    endpoint = "https://github.com/login/oauth/access_token"
+    response = requests.post(endpoint, params=params, headers=headers).json()
+    return response["access_token"]
+```
+    
+Здесь мы делаем POST-запрос для обмена кода на токен доступа. В запросе мы должны отправить `CLIENT_SECRET` и код, чтобы GitHub проверил, что код сгенерирован нашим приложением. После этого GitHub API генерирует и возвращает токен доступа.
+
+Мы можем добавить в свой файл следующий код и попробовать его запустить:
+```python
+link = create_oauth_link()
+print(f"Перейдите по ссылке, чтобы запустить аутентификацию с помощью GitHub: {link}")
+code = input("GitHub code: ")
+access_token = exchange_code_for_access_token(code)
+print(f"Exchanged code {code} и access token: {access_token}")
+```
+    
+Мы должны получить действующий токен доступа, который можно использовать для вызовов API GitHub от имени аутентифицированного пользователя.
+
+Попробуем добавить следующий код, чтобы получить свой профиль пользователя с помощью User API и распечатать свое имя, имя пользователя и количество приватных репозиториев:
+```python
+def print_user_info(access_token=None):
+    headers = {"Authorization": f"token {access_token}"}
+    endpoint = "https://api.github.com/user"
+    response = requests.get(endpoint, headers=headers).json()
+    name = response["name"]
+    username = response["login"]
+    private_repos_count = response["total_private_repos"]
+    print(
+        f"{name} ({username}) | private repositories: {private_repos_count}"
+    )
+```
+    
+Теперь, когда у нас есть токен доступа, необходимо отправлять его со всеми запросам API в заголовке `Authorization`. Ответом на запрос будет словарь Python, содержащий информацию о пользователе. Из этого словаря мы хотите получить поля `name`, `login` и `total_private_repos`. Мы также можем распечатать переменную `respinse`, чтобы увидеть, какие еще поля доступны.
+
+Осталось только собрать все вместе и попробовать:
+
+**github.py**
+```python
+import requests
+
+# Замените следующие переменные вашим Client ID и Client Secret
+CLIENT_ID = "<REPLACE_WITH_CLIENT_ID>"
+CLIENT_SECRET = "<REPLACE_WITH_CLIENT_SECRET>"
+
+# Замените значение переменной с помощью url, указанного вами
+# в поле "Authorization callback URL"
+REDIRECT_URI = "<REPLACE_WITH_REDIRECT_URI>"
+
+
+def create_oauth_link():
+    params = {
+        "client_id": CLIENT_ID,
+        "redirect_uri": REDIRECT_URI,
+        "scope": "user",
+        "response_type": "code",
+    }
+    endpoint = "https://github.com/login/oauth/authorize"
+    response = requests.get(endpoint, params=params)
+    url = response.url
+    return url
+
+
+def exchange_code_for_access_token(code=None):
+    params = {
+        "client_id": CLIENT_ID,
+        "client_secret": CLIENT_SECRET,
+        "redirect_uri": REDIRECT_URI,
+        "code": code,
+    }
+    headers = {"Accept": "application/json"}
+    endpoint = "https://github.com/login/oauth/access_token"
+    response = requests.post(endpoint, params=params, headers=headers).json()
+    return response["access_token"]
+
+
+def print_user_info(access_token=None):
+    headers = {"Authorization": f"token {access_token}"}
+    endpoint = "https://api.github.com/user"
+    response = requests.get(endpoint, headers=headers).json()
+    name = response["name"]
+    username = response["login"]
+    private_repos_count = response["total_private_repos"]
+    print(
+        f"{name} ({username}) | private repositories: {private_repos_count}"
+    )
+
+link = create_oauth_link()
+print(f"Follow the link to start the authentication with GitHub: {link}")
+code = input("GitHub code: ")
+access_token = exchange_code_for_access_token(code)
+print(f"Exchanged code {code} и access token: {access_token}")
+print_user_info(access_token=access_token)
+```
+    
+В результате запуска скрипта мы получим примерно такой результат:
+```python
+John Doe (johndoe) | number of private repositories: 42
+```
+    
+Большинство API-интерфейсов, использующих OAuth, ведут себя одинаково, поэтому достаточно один раз разобраться во всех процессах.
 
 
