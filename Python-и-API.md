@@ -39,83 +39,86 @@ python3 -m pip install requests
 Импортируем библиотеку `requests`, а затем получаем данные от URL-адреса. Мы еще не видим возвращенных данных, лишь результат запроса `Response [200]`. В терминах API такой результат означает, что всё прошло нормально.
 
 Чтобы увидеть фактические данные, нужно добавить к имени переменной атрибут `.text`:
-```python
->>> response = requests.get("https://randomuser.me/api/")
->>> response.text
-'{
-    "results": [
-    {
-        "gender": "female",
-        "name":
-        {
-            "title": "Mrs",
-            "first": "Britt",
-            "last": "Ludwig"
-        },
-        "location":
-        {
-            "street":
-            {
-                "number": 3409,
-                "name": "Fasanenweg"
-            },
-            "city": "Emden",
-            "state": "Mecklenburg-Vorpommern",
-            "country": "Germany",
-            "postcode": 81824,
-            "coordinates":
-            {
-                "latitude": "-47.3424",
-                "longitude": "28.1159"
-            },
-            "timezone":
-            {
-                "offset": "-12:00",
-                "description": "Eniwetok, Kwajalein"
-            }
-        },
-        "email": "britt.ludwig@example.com",
-        "login":
-        {
-            "uuid": "28605437-cc28-4f66-995d-7a4f0d5b4540",
-            "username": "smallkoala688",
-            "password": "edthom",
-            "salt": "VkG0ABwM",
-            "md5": "d14e0101caa53d74f6f96a0cdee22f66",
-            "sha1": "3abc70fe184d1ff5b41e96f6b4ae084658aedeea",
-            "sha256": "f1a6e7cb7190624fe59ec8edc590a1e7defeaeb061637416581af032cda32bdf"
-        },
-        "dob":
-        {
-            "date": "1960-07-19T23:08:49.001Z",
-            "age": 61
-        },
-        "registered":
-        {
-            "date": "2019-02-17T12:37:53.484Z",
-            "age": 2
-        },
-        "phone": "0837-2320219",
-        "cell": "0173-5245926",
-        "id":
-        {
-            "name": "",
-            "value": null
-        },
-        "picture":
-        {
-            "large": "https://randomuser.me/api/portraits/women/4.jpg",
-            "medium": "https://randomuser.me/api/portraits/med/women/4.jpg",
-            "thumbnail": "https://randomuser.me/api/portraits/thumb/women/4.jpg"
-        },
-        "nat": "DE"
-    }],
-    "info":
-    {
-        "seed": "03fb5e0d405fcad6",
-        "results": 1,
-        "page": 1,
-        "version": "1.3"
-    }
-}'
-```
+><details><summary><b>Пример</b></summary>
+><br>
+>
+>```python
+>>>> response = requests.get("https://randomuser.me/api/")
+>>>> response.text
+>'{
+>    "results": [
+>    {
+>        "gender": "female",
+>        "name":
+>        {
+>            "title": "Mrs",
+>            "first": "Britt",
+>            "last": "Ludwig"
+>        },
+>        "location":
+>        {
+>            "street":
+>            {
+>                "number": 3409,
+>                "name": "Fasanenweg"
+>            },
+>            "city": "Emden",
+>            "state": "Mecklenburg-Vorpommern",
+>            "country": "Germany",
+>            "postcode": 81824,
+>            "coordinates":
+>            {
+>                "latitude": "-47.3424",
+>                "longitude": "28.1159"
+>            },
+>            "timezone":
+>            {
+>                "offset": "-12:00",
+>                "description": "Eniwetok, Kwajalein"
+>            }
+>        },
+>        "email": "britt.ludwig@example.com",
+>        "login":
+>        {
+>            "uuid": "28605437-cc28-4f66-995d-7a4f0d5b4540",
+>            "username": "smallkoala688",
+>            "password": "edthom",
+>            "salt": "VkG0ABwM",
+>            "md5": "d14e0101caa53d74f6f96a0cdee22f66",
+>            "sha1": "3abc70fe184d1ff5b41e96f6b4ae084658aedeea",
+>            "sha256": "f1a6e7cb7190624fe59ec8edc590a1e7defeaeb061637416581af032cda32bdf"
+>        },
+>        "dob":
+>        {
+>            "date": "1960-07-19T23:08:49.001Z",
+>            "age": 61
+>        },
+>        "registered":
+>        {
+>            "date": "2019-02-17T12:37:53.484Z",
+>            "age": 2
+>        },
+>        "phone": "0837-2320219",
+>        "cell": "0173-5245926",
+>        "id":
+>        {
+>            "name": "",
+>            "value": null
+>        },
+>        "picture":
+>        {
+>            "large": "https://randomuser.me/api/portraits/women/4.jpg",
+>            "medium": "https://randomuser.me/api/portraits/med/women/4.jpg",
+>            "thumbnail": "https://randomuser.me/api/portraits/thumb/women/4.jpg"
+>        },
+>        "nat": "DE"
+>    }],
+>    "info":
+>    {
+>        "seed": "03fb5e0d405fcad6",
+>        "results": 1,
+>        "page": 1,
+>        "version": "1.3"
+>    }
+>}'
+>```
