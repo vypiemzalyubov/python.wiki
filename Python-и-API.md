@@ -512,7 +512,7 @@ HTTP-метод | Описание | Метод requests
 
 Аутентификация, пагинация и ограничения по времени.
 
-**Аутентификация**
+### Аутентификация
 
 Хотя многие API бесплатны и полностью общедоступны, аутентификация обычно существенно расширяет права доступа. Существует множество API, требующих аутентификации, например:
 - [GitHub API](https://docs.github.com/en/free-pro-team@latest/rest)
@@ -740,4 +740,135 @@ John Doe (johndoe) | number of private repositories: 42
     
 Большинство API-интерфейсов, использующих OAuth, ведут себя одинаково, поэтому достаточно один раз разобраться во всех процессах.
 
+### Пагинация
 
+За пересылку большого массива данных между клиентами и сервером приходится платить пропускной способностью. Для снижения нагрузки на сервер API-интерфейсы обычно используют пагинацию - разбиение выдаваемой информации на страницы.
+
+Например, всякий раз, когда мы переходим на страницу вопросов в Stack Overflow, внизу страницы есть ряд чисел, соответствующих страницам пагинации.
+
+В API пагинация обычно обрабатывается с помощью двух параметров запроса:
+- Атрибут `page` определяет номер запрашиваемой страницы
+- Атрибут `size` определяет размер каждой страницы
+
+Конкретные имена параметров запроса могут сильно различаться в зависимости от выбора разработчиков API. Некоторые провайдеры API могут также использовать HTTP-заголовки или JSON для возврата текущих фильтров разбивки на страницы.
+
+Снова воспользуемся GitHub API. Параметр `per_page=` определяет количество возвращаемых элементов, а `page=` позволяет разбивать результат на отдельные страницы. Пример использования параметров:
+```python
+>>> response = requests.get("https://api.github.com/events?per_page=1&page=0")
+>>> response.json()[0]["id"]
+'15315291644'
+>>> response = requests.get("https://api.github.com/events?per_page=1&page=1")
+>>> response.json()[0]["id"]
+'15316180831'
+>>> response = requests.get("https://api.github.com/events?per_page=1&page=2")
+>>> response.json()[0]["id"]
+'15316181822'
+```
+    
+Используя параметр запроса `page=`, мы получаем страницы без перегрузки API.
+        
+### Ограничение скорости
+
+Учитывая, что рассматриваемые API-интерфейсы являются общедоступными и могут использоваться кем угодно, ими пытаются злоупотреблять люди с плохими намерениями. Чтобы предотвратить такие атаки, используется метод, называемый ограничением скорости (`rate limit`). API ограничивает количество запросов, которые пользователи могут сделать за определенный период. В случае превышения лимита API-интерфейсы временно блокируют IP-адрес или API-ключ.
+
+Некоторые API, такие как GitHub, даже включают в заголовки дополнительную информацию о текущем ограничении скорости и количестве оставшихся запросов. Это очень помогает избежать превышения установленного лимита.
+
+## Использование API с помощью Python: практические примеры
+
+### Запрос наиболее популярных сейчас гифок
+
+Как насчет создания небольшого скрипта, который извлекает три самых популярных сейчас GIF-файла с веб-сайта [GIPHY](https://giphy.com/)? Начните с [получения API-ключа](https://developers.giphy.com/docs/api/#quick-start-guide):
+1. Создайте аккаунт на [GIPHY](https://giphy.com/join)
+2. Перейдите в [панель разработчика](https://developers.giphy.com/dashboard/) и зарегистрируйте [новое приложение](https://developers.giphy.com/dashboard/?create=true).
+3. Получите ключ для соединения с API.
+
+Ключ API используем в GIPHY API:
+```python   
+import requests
+
+API_KEY = "API_KEY"
+endpoint = "https://api.giphy.com/v1/gifs/trending"
+
+params = {"api_key": API_KEY, "limit": 3, "rating": "g"}
+response = requests.get(ENDPOINT, params=params).json()
+for gif in response["data"]:
+    title = gif["title"]
+    trending_date = gif["trending_datetime"]
+    url = gif["url"]
+    print(f"{title} | {trending_date} | {url}")
+```
+    
+Запуск этого кода выведет структурированный список со ссылками на гифки:
+```python
+Excited Schitts Creek GIF by CBC | 2020-11-28 20:45:14 | https://giphy.com/gifs/cbc-schittscreek-schitts-creek-SiGg4zSmwmbafTYwpj
+Saved By The Bell Shrug GIF by PeacockTV | 2020-11-28 20:30:15 | https://giphy.com/gifs/peacocktv-saved-by-the-bell-bayside-high-school-dZRjehRpivtJsNUxW9
+Schitts Creek Thank You GIF by CBC | 2020-11-28 20:15:07 | https://giphy.com/gifs/cbc-funny-comedy-26n79l9afmfm1POjC
+```
+    
+### Получение подтвержденных случаев COVID-19 в каждой стране
+
+API сайта, отслеживающего случаи заболевания COVID-19, не требует аутентификации. В следующем примере мы получим общее количество подтвержденных случаев до предыдущего дня:
+```python
+import requests
+from datetime import date, timedelta
+
+today = date.today()
+yesterday = today - timedelta(days=1)
+country = "Russia"
+endpoint = f"https://api.covid19api.com/country/{country}/status/confirmed"
+params = {"from": str(yesterday), "to": str(today)}
+
+response = requests.get(endpoint, params=params).json()
+total_confirmed = 0
+for day in response:
+    cases = day.get("Cases", 0)
+    total_confirmed += cases
+
+print(f"Total Confirmed Covid-19 cases in {country}: {total_confirmed}")
+```
+```python     
+Total Confirmed Covid-19 cases in Russia: 4153735
+```
+    
+В этом примере мы получаем общее количество подтвержденных случаев для всей страны. Однако вы также можете просмотреть документацию и получить данные для [конкретного города](https://documenter.getpostman.com/view/10808728/SzS8rjbc).
+
+### Поиск в Google Книгах
+
+Воспользуемся API Google Книг для поиска информации об интересующей нас книге. Вот простой фрагмент кода для поиска названия книги Моби Дик во всем каталоге с выдачей трех первых записей:
+```python   
+import requests
+
+endpoint = "https://www.googleapis.com/books/v1/volumes"
+query = "Моби Дик"
+
+params = {"q": query, "maxResults": 3}
+response = requests.get(endpoint, params=params).json()
+for book in response["items"]:
+    volume = book["volumeInfo"]
+    title = volume["title"]
+    published = volume.get("publishedDate", "год издания неизвестен")
+    description = volume.get("description", "описание отсутствует")
+    print(f"{title} ({published}) | {description}")
+```
+```python     
+Моби Дик (год издания неизвестен) | «Моби Дик» — самый
+известный роман американского писателя Германа Мелвилла
+(1819–1891), романтика, путешественника, философа, поэта,
+автора морских повестей и психологических рассказов. В
+настоящем издании «Моби Дик»...
+Моби Дик (2018-01-03) | Моби Дик — это не кит, это человек…
+Он одинок и у него нет никого и ничего, кроме работы,
+составляющей всю его жизнь. И лишь настоящие чувства,
+пробужденные в нем девушкой, изменяют смысл его жизни...
+Моби Дик (1961) | описание отсутствует
+```
+    
+Вы можете использовать свои знания OAuth и создать приложение, хранящее записи о книгах, которые читаете или хотите прочитать.
+
+## Заключение
+
+Список агрегаторов ссылок на публичные API, которые вы можете использовать в собственных проектах:
+- [Репозиторий GitHub со списком общедоступных API](https://github.com/public-apis/public-apis)
+- [Public APIs](https://public-apis.io/)
+- [Public API](https://public-apis.xyz/)
+- [Any API](https://any-api.com/)
