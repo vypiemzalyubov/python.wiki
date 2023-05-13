@@ -1,6 +1,6 @@
 ## Установка Pytest
 
-pip install pytest
+`pip install pytest`
 
 ## Аргументы запуска
 
