@@ -43,7 +43,7 @@ pytest -h | --help                         # показать справку п�
    @pytest.mark.skipif()
    def some_test():
        pass
-```
+   ```
 
 ## Pytest Hooks (Хуки)
 
