@@ -37,7 +37,7 @@ Allure TestOps - помогает связать работу разных ко�
 
 Окно рабочего Allure TestOps
 <div align='center'>
-<img src='https://raw.githubusercontent.com/qa-guru/knowledge-base/main/img/python/allure-py/007.png' width=1100 height=550>
+<img src='https://raw.githubusercontent.com/qa-guru/knowledge-base/main/img/python/allure-py/007.png' width=1100 height=500>
 </div>
 
 ## Живая документация
@@ -46,7 +46,7 @@ Allure TestOps позволяет собирать в одном месте те
 
 Интерфейс «живой документации»:
 <div align='center'>
-<img src='https://raw.githubusercontent.com/qa-guru/knowledge-base/main/img/allure/allure-3.png' width=1200 height=700>
+<img src='https://raw.githubusercontent.com/qa-guru/knowledge-base/main/img/allure/allure-3.png' width=1200 height=650>
 </div>
 
 ## Автоматизация
