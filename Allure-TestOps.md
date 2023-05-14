@@ -46,7 +46,7 @@ Allure TestOps позволяет собирать в одном месте те
 
 Интерфейс «живой документации»:
 <div align='center'>
-<img src='https://raw.githubusercontent.com/qa-guru/knowledge-base/main/img/allure/allure-3.png' width=1200 height=650>
+<img src='https://raw.githubusercontent.com/qa-guru/knowledge-base/main/img/allure/allure-3.png'>
 </div>
 
 ## Автоматизация
