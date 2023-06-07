@@ -34,7 +34,7 @@
 - [Allure TestOps](https://github.com/vypiemzalyubov/python/wiki/Allure-TestOps)
 - [Selenoid](https://github.com/vypiemzalyubov/python/wiki/Selenoid)   
 
-<details><summary>Полезные материалы</summary>
+<details><summary><b>Полезные материалы</b></summary>
 <br>
 
 - [Python и API](https://github.com/vypiemzalyubov/python/wiki/Python-%D0%B8-API)
@@ -44,6 +44,7 @@
 - [Как правильно писать API авто тесты на Python](https://habr.com/ru/articles/709380/)
 - [Переписываем API тесты](https://habr.com/ru/articles/669880/)  
 - [Тесты на pytest с генерацией отчетов в Allure с использованием Docker и Gitlab Pages и частично selenium](https://habr.com/ru/articles/513432/https://habr.com/ru/articles/513432/)
+- [Разбираемся с основами автотестирования: пошаговая инструкция по созданию собственного фреймворка для проверки API](https://habr.com/ru/companies/petrovich/articles/740050/) 
 - [Понимание схемы JSON](https://infostart.ru/1c/articles/1543922/)
 - [Pytest-фикстуры на человеческом](https://habr.com/ru/articles/716248/)  
 </details> 
